@@ -1,0 +1,43 @@
+name: Build Mastery Android (APK + AAB)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [app-v2]
+
+concurrency:
+  group: mastery-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build APK and AAB
+        shell: bash
+        run: |
+          mkdir -p /tmp/out
+          bash tools/build.sh 2>&1 | tee /tmp/out/build.log
+
+      - name: Publish results to the builds-v2 branch
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/publish.sh

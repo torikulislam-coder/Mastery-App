@@ -1,37 +1,22 @@
-# Mastery App (Android + iOS)
+# Mastery App (Android)
 
-Flutter app wrapper for [https://mastery.com.bd/](https://mastery.com.bd/).
+Flutter app that loads **https://mastery.com.bd/** inside the app.
 
-## Features
-- Loads the Mastery website inside an in-app WebView.
-- Keeps Mastery-domain navigation and payment gateways inside the app.
-- Opens selected social and meeting links in their external apps.
-- Pull-to-refresh, loading progress, offline/retry screen, and Android back navigation.
-- Mastery splash screen and app launcher icons.
+- Application id: `bd.com.mastery`
+- Fast WebView (cache, hardware acceleration, no splash delay), pull-to-refresh, progress bar
+- Offline screen with automatic reload when the internet returns
+- Push notifications (Firebase Cloud Messaging) - see below
+- Links from mastery.com.bd open inside the app; social / call / mail links open outside
 
-## Build locally
-Install Flutter and platform tooling first.
+## Build
+GitHub Actions workflow **Build Mastery Android (APK + AAB)** (branch `app-v2`) builds the APK and the
+Play Store bundle and publishes them to the `builds-v2` branch.
 
-**Android**
-```bash
-bash setup.sh
-flutter build apk --release
-```
-APK output: `build/app/outputs/flutter-apk/app-release.apk`
+Locally: `bash setup.sh && flutter build apk --release` / `flutter build appbundle --release`
 
-**iOS**
-Run on macOS with Xcode installed:
-```bash
-bash setup.sh
-flutter build ios --release --no-codesign
-```
-This validates/compiles the iOS app but is not a signed, installable iPhone IPA. Device installation and App Store/TestFlight distribution require Apple signing credentials and a provisioning profile.
-
-## GitHub Actions
-Open the repository's **Actions** tab and run **Build Mastery App (Android + iOS)**. It uploads:
-- `Mastery-Android-APK`: Android release APK.
-- `Mastery-iOS-Unsigned-App`: unsigned iOS device build for validation; not installable until signed.
-
-## App identity
-- Display name: Mastery
-- Android/iOS bundle identifier: `com.mastery.mastery_app`
+## Push notifications
+1. Firebase Console -> create project -> add Android app with package name `bd.com.mastery`
+2. Download `google-services.json` and save it as `firebase/google-services.json`
+3. Rebuild. The app subscribes every user to the topic `all`.
+4. Send: Firebase Console -> Messaging -> new notification -> target = topic `all`.
+   To open a specific page on tap, add custom data `url` = `https://mastery.com.bd/courses`.
